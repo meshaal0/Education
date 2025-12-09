@@ -1,0 +1,228 @@
+{% extends 'core/dashboard/base_dashboard.html' %}
+
+{% block title %}لوحة التحكم{% endblock %}
+{% block page_title %}لوحة التحكم{% endblock %}
+
+{% block content %}
+<!-- Stats Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="stat-card">
+            <div class="d-flex align-items-center gap-3 mb-2">
+                <div class="stat-icon bg-primary-subtle text-primary-custom">
+                    <i class="bi bi-people-fill"></i>
+                </div>
+            </div>
+            <div class="stat-value">{{ total_students }}</div>
+            <div class="stat-label">الطلاب</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="stat-card">
+            <div class="d-flex align-items-center gap-3 mb-2">
+                <div class="stat-icon bg-success-subtle text-success">
+                    <i class="bi bi-book-fill"></i>
+                </div>
+            </div>
+            <div class="stat-value">{{ total_courses }}</div>
+            <div class="stat-label">الكورسات</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="stat-card">
+            <div class="d-flex align-items-center gap-3 mb-2">
+                <div class="stat-icon bg-warning-subtle text-warning">
+                    <i class="bi bi-play-btn-fill"></i>
+                </div>
+            </div>
+            <div class="stat-value">{{ total_lectures }}</div>
+            <div class="stat-label">المحاضرات</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="stat-card">
+            <div class="d-flex align-items-center gap-3 mb-2">
+                <div class="stat-icon bg-info-subtle text-info">
+                    <i class="bi bi-person-check-fill"></i>
+                </div>
+            </div>
+            <div class="stat-value">{{ total_enrollments }}</div>
+            <div class="stat-label">الاشتراكات</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="stat-card">
+            <div class="d-flex align-items-center gap-3 mb-2">
+                <div class="stat-icon bg-danger-subtle text-danger">
+                    <i class="bi bi-patch-question-fill"></i>
+                </div>
+            </div>
+            <div class="stat-value">{{ total_quizzes }}</div>
+            <div class="stat-label">الاختبارات</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="stat-card">
+            <div class="d-flex align-items-center gap-3 mb-2">
+                <div class="stat-icon bg-secondary-subtle text-secondary">
+                    <i class="bi bi-pencil-square"></i>
+                </div>
+            </div>
+            <div class="stat-value">{{ total_attempts }}</div>
+            <div class="stat-label">المحاولات</div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row g-4 mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex align-items-center gap-2">
+                <i class="bi bi-lightning-charge-fill text-warning"></i>
+                <h5 class="mb-0 fw-bold">إجراءات سريعة</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-6 col-md-4 col-lg-2">
+                        <a href="{% url 'dashboard_courses' %}?action=add"
+                            class="btn btn-outline-primary w-100 py-3 d-flex flex-column align-items-center gap-2">
+                            <i class="bi bi-plus-circle fs-4"></i>
+                            <span class="small">إضافة كورس</span>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-4 col-lg-2">
+                        <a href="{% url 'dashboard_lectures' %}?action=add"
+                            class="btn btn-outline-success w-100 py-3 d-flex flex-column align-items-center gap-2">
+                            <i class="bi bi-camera-video fs-4"></i>
+                            <span class="small">رفع محاضرة</span>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-4 col-lg-2">
+                        <a href="{% url 'dashboard_quizzes' %}?action=add"
+                            class="btn btn-outline-danger w-100 py-3 d-flex flex-column align-items-center gap-2">
+                            <i class="bi bi-patch-question fs-4"></i>
+                            <span class="small">إنشاء اختبار</span>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-4 col-lg-2">
+                        <a href="{% url 'dashboard_students' %}"
+                            class="btn btn-outline-info w-100 py-3 d-flex flex-column align-items-center gap-2">
+                            <i class="bi bi-person-plus fs-4"></i>
+                            <span class="small">الطلاب</span>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-4 col-lg-2">
+                        <a href="{% url 'dashboard_enrollments' %}?action=add"
+                            class="btn btn-outline-secondary w-100 py-3 d-flex flex-column align-items-center gap-2">
+                            <i class="bi bi-card-checklist fs-4"></i>
+                            <span class="small">اشتراك جديد</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Recent Quiz Attempts -->
+    <div class="col-lg-8">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-activity text-danger"></i>
+                    <h5 class="mb-0 fw-bold">آخر نتائج الاختبارات</h5>
+                </div>
+                <a href="{% url 'dashboard_quizzes' %}" class="btn btn-sm btn-outline-primary">عرض الكل</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>الطالب</th>
+                                <th>الاختبار</th>
+                                <th>الدرجة</th>
+                                <th>الحالة</th>
+                                <th>التاريخ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for attempt in recent_attempts %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="avatar-circle"
+                                            style="width: 28px; height: 28px; font-size: 0.75rem;">
+                                            {{ attempt.student.full_name|first }}
+                                        </div>
+                                        <span>{{ attempt.student.full_name }}</span>
+                                    </div>
+                                </td>
+                                <td>{{ attempt.quiz.title|truncatechars:25 }}</td>
+                                <td>
+                                    <span
+                                        class="fw-bold {% if attempt.passed %}text-success{% else %}text-danger{% endif %}">
+                                        {{ attempt.score|floatformat:0 }}%
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if attempt.passed %}
+                                    <span class="badge bg-success-subtle text-success">ناجح</span>
+                                    {% else %}
+                                    <span class="badge bg-danger-subtle text-danger">راسب</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-muted small">{{ attempt.date_taken|date:"d/m/Y H:i" }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center py-4 text-muted">
+                                    <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                                    لا توجد محاولات اختبار حديثة
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Users -->
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header d-flex align-items-center gap-2">
+                <i class="bi bi-clock-history text-primary-custom"></i>
+                <h5 class="mb-0 fw-bold">آخر المسجلين</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush">
+                    {% for student in recent_users %}
+                    <div class="list-group-item d-flex align-items-center gap-3 py-3">
+                        <div class="avatar-circle" style="width: 40px; height: 40px;">
+                            {{ student.full_name|first }}
+                        </div>
+                        <div class="flex-grow-1">
+                            <h6 class="mb-0 fw-bold">{{ student.full_name }}</h6>
+                            <small class="text-muted">{{ student.phone_number }}</small>
+                        </div>
+                        <small class="text-muted">{{ student.date_joined|date:"d/m" }}</small>
+                    </div>
+                    {% empty %}
+                    <div class="p-4 text-center text-muted">
+                        <i class="bi bi-person fs-1 d-block mb-2"></i>
+                        لا يوجد طلاب مسجلين
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="card-footer text-center">
+                <a href="{% url 'dashboard_students' %}" class="text-decoration-none fw-bold">عرض كل الطلاب</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

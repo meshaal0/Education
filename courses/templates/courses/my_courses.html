@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+
+{% block title %}كورساتي - دبل دوك{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Page Header -->
+    <div class="text-center mb-5 animate-fade-in">
+        <div class="d-inline-flex align-items-center justify-content-center mb-3 p-3 rounded-circle glass-effect">
+            <i class="bi bi-book-half display-4 text-primary-custom"></i>
+        </div>
+        <h1 class="display-4 fw-bold mb-3">كورساتي</h1>
+        <p class="lead text-muted">استكمل رحلتك التعليمية من حيث توقفت</p>
+    </div>
+
+    <!-- Courses Grid -->
+    {% if enrollments %}
+    <div class="row g-4">
+        {% for enrollment in enrollments %}
+        <div class="col-12 col-md-6 col-lg-4 animate-fade-in" style="animation-delay: 0.{{ forloop.counter0 }}s;">
+            <div class="card h-100 course-card position-relative overflow-hidden border-0 shadow-sm hover-lift">
+                <!-- Course Header -->
+                <div class="course-header position-relative p-4 bg-gradient-primary text-white"
+                    style="min-height: 140px;">
+                    <div class="position-relative z-1">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <span class="badge bg-white text-dark px-3 py-2 rounded-pill shadow-sm">
+                                <i class="bi bi-mortarboard-fill me-1"></i>
+                                {% if enrollment.is_active %}نشط{% else %}معلق{% endif %}
+                            </span>
+                        </div>
+                        <h3 class="h4 fw-bold mb-1 text-white">{{ enrollment.course.title }}</h3>
+                        <p class="text-white-50 small mb-0">
+                            <i class="bi bi-bookmark-fill me-1"></i>
+                            {{ enrollment.course.get_course_type_display }}
+                        </p>
+                    </div>
+                    <!-- Decorative Circle -->
+                    <div class="position-absolute top-0 end-0 opacity-10 translate-middle-y me-n3 mt-n3">
+                        <i class="bi bi-circle-fill display-1"></i>
+                    </div>
+                </div>
+
+                <!-- Course Body -->
+                <div class="card-body p-4">
+                    <!-- Stats Grid -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-6">
+                            <div class="p-3 rounded bg-light-subtle h-100">
+                                <i class="bi bi-collection-play text-primary-custom fs-4 mb-2 d-block"></i>
+                                <div class="small text-muted">الأقسام</div>
+                                <div class="fw-bold">{{ enrollment.course.branches.count }}</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-3 rounded bg-light-subtle h-100">
+                                <i class="bi bi-shield-check text-primary-custom fs-4 mb-2 d-block"></i>
+                                <div class="small text-muted">الحالة</div>
+                                <div class="fw-bold">{% if enrollment.is_active %}نشط{% else %}معلق{% endif %}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Excluded Branches Alert -->
+                    {%if enrollment.excluded_branches.exists %}
+                    <div class="alert alert-warning bg-warning-subtle border-0 p-2 mb-3 d-flex align-items-center"
+                        style="font-size: 0.85rem;">
+                        <i class="bi bi-info-circle-fill me-2 text-warning"></i>
+                        <span>بعض الأقسام غير متاحة لك</span>
+                    </div>
+                    {% endif %}
+
+                    <!-- Action Button -->
+                    <a href="{% url 'course_content' enrollment.course.id %}"
+                        class="btn btn-primary w-100 py-3 fw-bold d-flex align-items-center justify-content-center gap-2 hover-scale shadow-sm">
+                        <span>متابعة التعلم</span>
+                        <i class="bi bi-arrow-left"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <!-- Empty State -->
+    <div class="row justify-content-center animate-fade-in">
+        <div class="col-12 col-md-8 col-lg-6">
+            <div class="card text-center p-5 border-0 shadow-lg"
+                style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.05) 0%, rgba(16, 185, 129, 0.02) 100%);">
+                <div class="mb-4">
+                    <div
+                        class="d-inline-flex align-items-center justify-content-center mb-3 p-4 rounded-circle bg-primary-subtle">
+                        <i class="bi bi-inbox display-1 text-primary-custom"></i>
+                    </div>
+                </div>
+                <h3 class="fw-bold mb-3">لا توجد كورسات حالياً</h3>
+                <p class="text-muted mb-4">لم تقم بالتسجيل في أي كورس بعد. ابدأ رحلتك التعليمية الآن!</p>
+                <a href="/" class="btn btn-primary px-5 py-3 fw-bold shadow-sm hover-scale">
+                    <i class="bi bi-search me-2"></i>
+                    استكشف الكورسات
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    .glass-effect {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+    }
+
+    .bg-gradient-primary {
+        background: linear-gradient(135deg, var(--primary-green) 0%, #059669 100%);
+    }
+
+    .hover-lift {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .hover-lift:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1) !important;
+    }
+
+    .bg-light-subtle {
+        background-color: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--border-color);
+    }
+
+    [data-theme="light"] .bg-light-subtle {
+        background-color: #f8f9fa;
+    }
+</style>
+{% endblock %}

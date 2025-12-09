@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center py-5">
+    <div class="col-11 col-sm-10 col-md-8 col-lg-6 col-xl-5">
+        <div class="card shadow-lg border-0 animate-fade-in">
+            <!-- Header -->
+            <div class="card-header bg-gradient-primary text-white text-center py-4">
+                <i class="bi bi-person-plus-fill display-4 mb-2 d-block opacity-75"></i>
+                <h3 class="h4 fw-bold mb-1">إنشاء حساب جديد</h3>
+                <p class="small mb-0 opacity-75">للانضمام إلى الأكاديمية الشرعية</p>
+            </div>
+
+            <div class="card-body p-4">
+                <!-- Error Messages -->
+                {% if form.errors %}
+                <div class="alert alert-danger d-flex align-items-center gap-2 py-2 mb-3">
+                    <i class="bi bi-exclamation-circle-fill"></i>
+                    <span>يرجى تصحيح الأخطاء أدناه</span>
+                </div>
+                {% endif %}
+
+                <form method="post">
+                    {% csrf_token %}
+
+                    {% for field in form %}
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">
+                            {% if field.name == 'full_name' %}
+                            <i class="bi bi-person me-1 text-primary-custom"></i>
+                            {% elif field.name == 'phone_number' %}
+                            <i class="bi bi-phone me-1 text-primary-custom"></i>
+                            {% elif 'password' in field.name %}
+                            <i class="bi bi-lock me-1 text-primary-custom"></i>
+                            {% else %}
+                            <i class="bi bi-card-text me-1 text-primary-custom"></i>
+                            {% endif %}
+                            {{ field.label }}
+                        </label>
+                        {{ field }}
+                        {% if field.errors %}
+                        <div class="text-danger small mt-1">
+                            <i class="bi bi-exclamation-triangle me-1"></i>
+                            {{ field.errors.0 }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+
+                    <div class="d-grid mt-4">
+                        <button class="btn btn-primary btn-lg fw-bold" type="submit">
+                            <i class="bi bi-person-check me-2"></i>
+                            تسجيل الحساب
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card-footer text-center py-3">
+                <span class="text-muted">لديك حساب بالفعل؟</span>
+                <a href="{% url 'login' %}" class="fw-bold me-1">تسجيل الدخول</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

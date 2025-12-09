@@ -1,0 +1,119 @@
+{% extends 'core/dashboard/base_dashboard.html' %}
+
+{% block title %}إدارة الكورسات{% endblock %}
+{% block page_title %}إدارة الكورسات{% endblock %}
+
+{% block content %}
+<!-- Add Course Form -->
+<div class="card mb-4">
+    <div class="card-header d-flex align-items-center gap-2">
+        <i class="bi bi-plus-circle text-primary-custom"></i>
+        <h5 class="mb-0 fw-bold">إضافة كورس جديد</h5>
+    </div>
+    <div class="card-body">
+        <form method="post" class="row g-3">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="add">
+            <div class="col-md-6">
+                <label class="form-label">اسم الكورس</label>
+                <input type="text" name="title" class="form-control" placeholder="أدخل اسم الكورس" required>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">نوع الكورس</label>
+                <select name="course_type" class="form-select">
+                    {% for value, label in course_types %}
+                    <option value="{{ value }}">{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-plus-lg me-1"></i> إضافة
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Search -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-2">
+            <div class="col">
+                <input type="text" name="search" value="{{ search }}" class="form-control" placeholder="بحث عن كورس...">
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-outline-primary">
+                    <i class="bi bi-search"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Courses List -->
+<div class="row g-4">
+    {% for course in courses %}
+    <div class="col-md-6 col-xl-4">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="mb-1 fw-bold">{{ course.title }}</h5>
+                    <span class="badge bg-primary-subtle text-primary-custom">{{ course.get_course_type_display
+                        }}</span>
+                </div>
+                <form method="post" class="d-inline" onsubmit="return confirm('هل أنت متأكد من حذف هذا الكورس؟')">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="delete">
+                    <input type="hidden" name="course_id" value="{{ course.id }}">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </form>
+            </div>
+            <div class="card-body">
+                <h6 class="mb-3 text-muted">
+                    <i class="bi bi-collection me-1"></i>
+                    الفروع ({{ course.branches.count }})
+                </h6>
+
+                {% if course.branches.exists %}
+                <ul class="list-group list-group-flush mb-3">
+                    {% for branch in course.branches.all %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                        <span>{{ branch.name }}</span>
+                        <span class="badge bg-secondary">{{ branch.lectures.count }} محاضرة</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-muted small mb-3">لا توجد فروع</p>
+                {% endif %}
+
+                <!-- Add Branch -->
+                <form method="post" class="d-flex gap-2">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="add_branch">
+                    <input type="hidden" name="course_id" value="{{ course.id }}">
+                    <input type="text" name="branch_name" class="form-control form-control-sm"
+                        placeholder="اسم الفرع الجديد" required>
+                    <button type="submit" class="btn btn-sm btn-outline-success">
+                        <i class="bi bi-plus"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-book display-1 text-muted mb-3"></i>
+                <h4 class="text-muted">لا توجد كورسات</h4>
+                <p class="text-muted">قم بإضافة كورس جديد لبدء العمل</p>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

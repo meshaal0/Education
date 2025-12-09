@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="locked-card text-center p-5 animate-fade-in">
+                <div class="lock-icon-container mb-4">
+                    <div class="lock-circle">
+                        <i class="bi bi-lock-fill"></i>
+                    </div>
+                </div>
+
+                <h1 class="locked-title mb-3">المحاضرة مقفلة 🔒</h1>
+
+                <p class="locked-message mb-4">
+                    يجب عليك اجتياز الاختبار الإلزامي في المحاضرة السابقة لفتح هذه المحاضرة.
+                </p>
+
+                {% if prev_lecture %}
+                <div class="alert alert-info d-inline-flex align-items-center mb-4">
+                    <i class="bi bi-info-circle me-2"></i>
+                    <span>المحاضرة المطلوبة: <strong>{{ prev_lecture.title }}</strong></span>
+                </div>
+                <br>
+                <a href="{% url 'lecture_detail' prev_lecture.id %}" class="btn btn-primary btn-lg px-5">
+                    <i class="bi bi-arrow-right me-2"></i>
+                    العودة إلى: {{ prev_lecture.title }}
+                </a>
+                {% else %}
+                <a href="{% url 'my_courses' %}" class="btn btn-primary btn-lg px-5">
+                    <i class="bi bi-house me-2"></i>
+                    العودة إلى كورساتي
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .locked-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 1.5rem;
+        box-shadow: var(--shadow-lg);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .locked-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: radial-gradient(circle at center, rgba(245, 158, 11, 0.1) 0%, transparent 70%);
+        z-index: 0;
+    }
+
+    .locked-card>* {
+        position: relative;
+        z-index: 1;
+    }
+
+    .lock-icon-container {
+        display: inline-block;
+    }
+
+    .lock-circle {
+        width: 120px;
+        height: 120px;
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto;
+        box-shadow: 0 8px 24px rgba(245, 158, 11, 0.4);
+        animation: lockPulse 2s ease-in-out infinite;
+    }
+
+    .lock-circle i {
+        font-size: 4rem;
+        color: white;
+    }
+
+    @keyframes lockPulse {
+
+        0%,
+        100% {
+            transform: scale(1);
+            box-shadow: 0 8px 24px rgba(245, 158, 11, 0.4);
+        }
+
+        50% {
+            transform: scale(1.05);
+            box-shadow: 0 12px 32px rgba(245, 158, 11, 0.6);
+        }
+    }
+
+    .locked-title {
+        color: var(--text-main);
+        font-weight: 700;
+        font-size: 2.5rem;
+    }
+
+    .locked-message {
+        color: var(--text-muted);
+        font-size: 1.1rem;
+        line-height: 1.8;
+        max-width: 600px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    @media (max-width: 768px) {
+        .locked-title {
+            font-size: 1.8rem;
+        }
+
+        .lock-circle {
+            width: 100px;
+            height: 100px;
+        }
+
+        .lock-circle i {
+            font-size: 3rem;
+        }
+    }
+</style>
+{% endblock %}

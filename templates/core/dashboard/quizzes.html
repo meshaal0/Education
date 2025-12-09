@@ -1,0 +1,163 @@
+{% extends 'core/dashboard/base_dashboard.html' %}
+
+{% block title %}إدارة الاختبارات{% endblock %}
+{% block page_title %}إدارة الاختبارات{% endblock %}
+
+{% block content %}
+<!-- Add Quiz Form -->
+<div class="card mb-4">
+    <div class="card-header d-flex align-items-center gap-2">
+        <i class="bi bi-plus-circle text-danger"></i>
+        <h5 class="mb-0 fw-bold">إضافة اختبار جديد</h5>
+    </div>
+    <div class="card-body">
+        <form method="post" class="row g-3">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="add">
+            <div class="col-md-3">
+                <label class="form-label">عنوان الاختبار</label>
+                <input type="text" name="title" class="form-control" placeholder="عنوان الاختبار" required>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">المحاضرة</label>
+                <select name="lecture_id" class="form-select" required>
+                    <option value="">-- اختر المحاضرة --</option>
+                    {% for lecture in lectures %}
+                    <option value="{{ lecture.id }}">{{ lecture.branch.course.title }} - {{ lecture.title }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">النوع</label>
+                <select name="quiz_type" class="form-select">
+                    {% for value, label in quiz_types %}
+                    <option value="{{ value }}">{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-1">
+                <label class="form-label">الوقت (د)</label>
+                <input type="number" name="time_limit" class="form-control" value="10" min="1">
+            </div>
+            <div class="col-md-1">
+                <label class="form-label">النجاح %</label>
+                <input type="number" name="pass_score" class="form-control" value="50" min="1" max="100">
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-danger w-100">
+                    <i class="bi bi-plus-lg me-1"></i> إضافة
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Search -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-2">
+            <div class="col">
+                <input type="text" name="search" value="{{ search }}" class="form-control"
+                    placeholder="بحث عن اختبار...">
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-outline-primary">
+                    <i class="bi bi-search"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Quizzes Table -->
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>العنوان</th>
+                        <th>المحاضرة</th>
+                        <th>النوع</th>
+                        <th>الوقت</th>
+                        <th>درجة النجاح</th>
+                        <th>الأسئلة</th>
+                        <th>المحاولات</th>
+                        <th>إجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for quiz in quizzes %}
+                    <tr>
+                        <td>{{ quiz.id }}</td>
+                        <td class="fw-bold">{{ quiz.title }}</td>
+                        <td>{{ quiz.lecture.title|truncatechars:20 }}</td>
+                        <td>
+                            {% if quiz.quiz_type == 'mandatory' %}
+                            <span class="badge bg-danger-subtle text-danger">إلزامي</span>
+                            {% else %}
+                            <span class="badge bg-info-subtle text-info">اختياري</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ quiz.time_limit_minutes }} د</td>
+                        <td>{{ quiz.pass_score }}%</td>
+                        <td>{{ quiz.questions.count }}</td>
+                        <td>{{ quiz.quizattempt_set.count }}</td>
+                        <td>
+                            <a href="/admin/courses/quiz/{{ quiz.id }}/change/" class="btn btn-sm btn-outline-primary"
+                                title="تعديل الأسئلة">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <form method="post" class="d-inline" onsubmit="return confirm('هل أنت متأكد؟')">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="delete">
+                                <input type="hidden" name="quiz_id" value="{{ quiz.id }}">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="9" class="text-center py-5 text-muted">
+                            <i class="bi bi-patch-question display-1 d-block mb-2"></i>
+                            لا توجد اختبارات
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {% if quizzes.has_other_pages %}
+    <div class="card-footer">
+        <nav>
+            <ul class="pagination justify-content-center mb-0">
+                {% if quizzes.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ quizzes.previous_page_number }}&search={{ search }}">السابق</a>
+                </li>
+                {% endif %}
+                <li class="page-item active">
+                    <span class="page-link">{{ quizzes.number }} / {{ quizzes.paginator.num_pages }}</span>
+                </li>
+                {% if quizzes.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ quizzes.next_page_number }}&search={{ search }}">التالي</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+</div>
+
+<div class="alert alert-info mt-4">
+    <i class="bi bi-info-circle me-2"></i>
+    <strong>ملاحظة:</strong> لإضافة أسئلة للاختبار، استخدم زر التعديل <i class="bi bi-pencil"></i> للذهاب إلى Django
+    Admin وإضافة الأسئلة والخيارات.
+</div>
+{% endblock %}

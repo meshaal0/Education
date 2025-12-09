@@ -1,0 +1,107 @@
+{% extends 'core/dashboard/base_dashboard.html' %}
+
+{% block title %}إدارة الطلاب{% endblock %}
+{% block page_title %}إدارة الطلاب{% endblock %}
+
+{% block content %}
+<!-- Search -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-2">
+            <div class="col">
+                <input type="text" name="search" value="{{ search }}" class="form-control"
+                    placeholder="بحث بالاسم أو رقم الهاتف...">
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-outline-primary">
+                    <i class="bi bi-search"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Students Table -->
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-people text-primary-custom"></i>
+            <h5 class="mb-0 fw-bold">قائمة الطلاب</h5>
+        </div>
+        <span class="badge bg-primary-subtle text-primary-custom">{{ students.paginator.count }} طالب</span>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>الاسم</th>
+                        <th>رقم الهاتف</th>
+                        <th>تاريخ التسجيل</th>
+                        <th>الاشتراكات</th>
+                        <th>إجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                    <tr>
+                        <td>{{ student.id }}</td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="avatar-circle" style="width: 32px; height: 32px; font-size: 0.75rem;">
+                                    {{ student.full_name|first }}
+                                </div>
+                                <span class="fw-bold">{{ student.full_name }}</span>
+                            </div>
+                        </td>
+                        <td>{{ student.phone_number }}</td>
+                        <td>{{ student.date_joined|date:"d/m/Y" }}</td>
+                        <td>
+                            <span class="badge bg-info-subtle text-info">
+                                {{ student.enrollment_set.count }} كورس
+                            </span>
+                        </td>
+                        <td>
+                            <a href="{% url 'dashboard_enrollments' %}?search={{ student.full_name }}"
+                                class="btn btn-sm btn-outline-info" title="عرض الاشتراكات">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-5 text-muted">
+                            <i class="bi bi-people display-1 d-block mb-2"></i>
+                            لا يوجد طلاب
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {% if students.has_other_pages %}
+    <div class="card-footer">
+        <nav>
+            <ul class="pagination justify-content-center mb-0">
+                {% if students.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ students.previous_page_number }}&search={{ search }}">السابق</a>
+                </li>
+                {% endif %}
+                <li class="page-item active">
+                    <span class="page-link">{{ students.number }} / {{ students.paginator.num_pages }}</span>
+                </li>
+                {% if students.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ students.next_page_number }}&search={{ search }}">التالي</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

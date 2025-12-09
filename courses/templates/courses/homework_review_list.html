@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}مراجعة الواجبات - دبل دوك{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="h3 fw-bold text-main">
+            <i class="bi bi-file-earmark-check text-primary-custom me-2"></i>
+            مراجعة الواجبات
+        </h2>
+    </div>
+
+    <!-- Filters -->
+    <div class="card bg-card border-color mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label text-muted small">حالة الواجب</label>
+                    <select name="status" class="form-select">
+                        <option value="">الكل</option>
+                        {% if current_status == "pending" %}
+                        <option value="pending" selected>قيد المراجعة</option>
+                        {% else %}
+                        <option value="pending">قيد المراجعة</option>
+                        {% endif %}
+                        {% if current_status == "approved" %}
+                        <option value="approved" selected>مقبول</option>
+                        {% else %}
+                        <option value="approved">مقبول</option>
+                        {% endif %}
+                        {% if current_status == "needs_revision" %}
+                        <option value="needs_revision" selected>يحتاج تعديل</option>
+                        {% else %}
+                        <option value="needs_revision">يحتاج تعديل</option>
+                        {% endif %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label text-muted small">الكورس</label>
+                    <select name="course" class="form-select">
+                        <option value="">كل الكورسات</option>
+                        {% for course in courses %}
+                        <option value="{{ course.id }}">{{ course.title }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-filter me-1"></i> تصفية
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Homework List -->
+    {% if homeworks %}
+    <div class="row g-4">
+        {% for homework in homeworks %}
+        <div class="col-12">
+            <div class="card bg-card border-color hover-lift">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-3">
+                            <div class="d-flex align-items-center">
+                                <div class="avatar-circle bg-primary-custom text-white rounded-circle d-flex align-items-center justify-content-center me-3"
+                                    style="width: 50px; height: 50px;">
+                                    {{ homework.student.full_name|first }}
+                                </div>
+                                <div>
+                                    <h6 class="mb-0 text-main">{{ homework.student.full_name }}</h6>
+                                    <small class="text-muted">{{ homework.student.phone_number }}</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <small class="text-muted d-block">المحاضرة</small>
+                            <span class="text-main">{{ homework.lecture.title }}</span>
+                            <small class="d-block text-muted">{{ homework.lecture.branch.course.title }}</small>
+                        </div>
+                        <div class="col-md-2">
+                            <small class="text-muted d-block">تاريخ الرفع</small>
+                            <span class="text-main">{{ homework.created_at|date:"Y/m/d" }}</span>
+                        </div>
+                        <div class="col-md-2">
+                            {% if homework.status == "pending" %}
+                            <span class="badge bg-warning text-dark">قيد المراجعة</span>
+                            {% elif homework.status == "approved" %}
+                            <span class="badge bg-success">مقبول</span>
+                            {% else %}
+                            <span class="badge bg-danger">يحتاج تعديل</span>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-2 text-end">
+                            <a href="{% url 'homework_review' homework.id %}" class="btn btn-primary btn-sm">
+                                <i class="bi bi-eye me-1"></i> مراجعة
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+        <i class="bi bi-inbox text-muted" style="font-size: 4rem;"></i>
+        <h5 class="mt-3 text-muted">لا توجد واجبات</h5>
+        <p class="text-muted">لم يتم العثور على واجبات تطابق معايير البحث</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

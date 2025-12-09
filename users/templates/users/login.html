@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center min-vh-75 py-5">
+    <div class="col-11 col-sm-10 col-md-7 col-lg-5 col-xl-4">
+        <div class="card shadow-lg border-0 animate-fade-in">
+            <!-- Header -->
+            <div class="card-header bg-gradient-primary text-white text-center py-4">
+                <i class="bi bi-person-circle display-4 mb-2 d-block opacity-75"></i>
+                <h3 class="h4 fw-bold mb-0">تسجيل الدخول</h3>
+            </div>
+
+            <div class="card-body p-4">
+                <!-- Error Messages -->
+                {% if form.errors %}
+                <div class="alert alert-danger d-flex align-items-center gap-2 py-2 mb-3">
+                    <i class="bi bi-exclamation-circle-fill"></i>
+                    <span>بيانات الدخول غير صحيحة</span>
+                </div>
+                {% endif %}
+
+                {% if messages %}
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} d-flex align-items-center gap-2 py-2 mb-3">
+                    <i class="bi bi-info-circle-fill"></i>
+                    <span>{{ message }}</span>
+                </div>
+                {% endfor %}
+                {% endif %}
+
+                <form method="post">
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">
+                            <i class="bi bi-phone me-1 text-primary-custom"></i>
+                            رقم الهاتف
+                        </label>
+                        {{ form.phone_number }}
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">
+                            <i class="bi bi-lock me-1 text-primary-custom"></i>
+                            كلمة المرور
+                        </label>
+                        {{ form.password }}
+                    </div>
+
+                    <div class="d-grid">
+                        <button class="btn btn-primary btn-lg fw-bold" type="submit">
+                            <i class="bi bi-box-arrow-in-left me-2"></i>
+                            دخول
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card-footer text-center py-3">
+                <span class="text-muted">لا تملك حساباً؟</span>
+                <a href="{% url 'register' %}" class="fw-bold me-1">سجل الآن</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .min-vh-75 {
+        min-height: 75vh;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}مراجعة الواجب - دبل دوك{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+                <a href="{% url 'homework_review_list' %}" class="text-decoration-none text-muted">
+                    <i class="bi bi-file-earmark-check me-1"></i> مراجعة الواجبات
+                </a>
+            </li>
+            <li class="breadcrumb-item active text-primary-custom">واجب {{ homework.student.full_name }}</li>
+        </ol>
+    </nav>
+
+    <div class="row g-4">
+        <!-- Homework Info -->
+        <div class="col-lg-4">
+            <div class="card bg-card border-color sticky-top" style="top: 90px;">
+                <div class="card-header bg-transparent border-color">
+                    <h5 class="mb-0 text-main">
+                        <i class="bi bi-info-circle text-primary-custom me-2"></i>
+                        معلومات الواجب
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <small class="text-muted d-block">الطالب</small>
+                        <strong class="text-main">{{ homework.student.full_name }}</strong>
+                    </div>
+                    <div class="mb-3">
+                        <small class="text-muted d-block">رقم الهاتف</small>
+                        <span class="text-main">{{ homework.student.phone_number }}</span>
+                    </div>
+                    <div class="mb-3">
+                        <small class="text-muted d-block">الكورس</small>
+                        <span class="text-main">{{ homework.lecture.branch.course.title }}</span>
+                    </div>
+                    <div class="mb-3">
+                        <small class="text-muted d-block">المحاضرة</small>
+                        <span class="text-main">{{ homework.lecture.title }}</span>
+                    </div>
+                    <div class="mb-3">
+                        <small class="text-muted d-block">تاريخ الرفع</small>
+                        <span class="text-main">{{ homework.created_at|date:"Y/m/d - H:i" }}</span>
+                    </div>
+                    <hr class="border-color">
+
+                    <!-- Review Form -->
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label text-muted small">حالة الواجب</label>
+                            {{ form.status }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-muted small">التعليق / الملاحظات</label>
+                            {{ form.feedback }}
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-check-lg me-1"></i> حفظ المراجعة
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Homework Images -->
+        <div class="col-lg-8">
+            <div class="card bg-card border-color">
+                <div class="card-header bg-transparent border-color d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0 text-main">
+                        <i class="bi bi-images text-primary-custom me-2"></i>
+                        صور الواجب ({{ homework.images.count }})
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if homework.images.exists %}
+                    <div class="row g-3">
+                        {% for image in homework.images.all %}
+                        <div class="col-md-6">
+                            <a href="{{ image.image.url }}" target="_blank" class="d-block">
+                                <img src="{{ image.image.url }}" class="img-fluid rounded border border-color"
+                                    alt="صورة الواجب"
+                                    style="max-height: 400px; width: 100%; object-fit: contain; background: var(--bg-dark);">
+                            </a>
+                            <small class="text-muted d-block mt-1">{{ image.uploaded_at|date:"Y/m/d - H:i" }}</small>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="bi bi-image text-muted" style="font-size: 3rem;"></i>
+                        <p class="text-muted mt-2">لا توجد صور مرفوعة</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

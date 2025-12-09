@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Course Header -->
+    <div class="course-header-card mb-5 animate-fade-in">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <div class="badge bg-primary-custom mb-3">
+                    <i class="bi bi-journal-bookmark me-2"></i>
+                    {{ course.get_course_type_display }}
+                </div>
+                <h1 class="display-5 fw-bold mb-3">{{ course.title }}</h1>
+                <p class="text-muted lead mb-4">
+                    استكشف محتوى الكورس وابدأ رحلة التعلم.
+                </p>
+                <div class="d-flex gap-3">
+                    <div class="meta-item">
+                        <i class="bi bi-collection me-2 text-primary-custom"></i>
+                        <span>{{ branches.count }} أقسام</span>
+                    </div>
+                    <!-- يمكن إضافة المزيد من الإحصائيات هنا مستقبلاً -->
+                </div>
+            </div>
+            <div class="col-lg-4 text-center d-none d-lg-block">
+                <i class="bi bi-book-half display-1 text-primary-custom opacity-50"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Branches & Lectures -->
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            {% if branches %}
+            {% for branch in branches %}
+            <div class="branch-card mb-4 animate-fade-in" style="animation-delay: {{ forloop.counter0|add:'0.1' }}s">
+                <div class="branch-header p-4 border-bottom border-color">
+                    <h3 class="h4 fw-bold mb-0 text-main">
+                        <i class="bi bi-folder2-open me-2 text-primary-custom"></i>
+                        {{ branch.name }}
+                    </h3>
+                </div>
+
+                <div class="lectures-list p-0">
+                    {% if branch.lectures.exists %}
+                    {% for lecture in branch.lectures.all %}
+                    <a href="{% url 'lecture_detail' lecture.id %}"
+                        class="lecture-row d-flex align-items-center p-3 text-decoration-none border-bottom border-color">
+                        <div class="lecture-icon me-3">
+                            <span class="badge bg-dark border border-color text-muted rounded-circle"
+                                style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;">
+                                {{ forloop.counter }}
+                            </span>
+                        </div>
+                        <div class="lecture-info flex-grow-1">
+                            <h6 class="mb-1 fw-bold text-main">{{ lecture.title }}</h6>
+                            <div class="small text-muted">
+                                <i class="bi bi-play-circle me-1"></i> محاضرة فيديو
+                                {% if lecture.quizzes.exists %}
+                                <span class="mx-2">•</span>
+                                <i class="bi bi-clipboard-check me-1"></i> اختبارات
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="lecture-action">
+                            <i class="bi bi-chevron-left text-muted"></i>
+                        </div>
+                    </a>
+                    {% endfor %}
+                    {% else %}
+                    <div class="p-4 text-center text-muted">
+                        <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                        لا توجد محاضرات في هذا القسم بعد.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="text-center py-5">
+                <div class="empty-state mb-4">
+                    <i class="bi bi-journal-x display-1 text-muted"></i>
+                </div>
+                <h3 class="text-muted">لا يوجد محتوى متاح حالياً</h3>
+                <p class="text-muted">يرجى التواصل مع الإدارة إذا كنت تعتقد أن هذا خطأ.</p>
+                <a href="{% url 'my_courses' %}" class="btn btn-primary mt-3">
+                    <i class="bi bi-arrow-right me-2"></i> العودة للكورسات
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+    .course-header-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-xl);
+        padding: 3rem;
+        box-shadow: var(--shadow-lg);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .branch-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .branch-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-lg);
+        border-color: var(--primary-green);
+    }
+
+    .branch-header {
+        background: var(--bg-card);
+    }
+
+    .lecture-row {
+        transition: background-color 0.2s ease;
+    }
+
+    .lecture-row:last-child {
+        border-bottom: none !important;
+    }
+
+    .lecture-row:hover {
+        background-color: var(--bg-hover);
+    }
+
+    .lecture-row:hover .lecture-info h6 {
+        color: var(--primary-green);
+    }
+
+    .lecture-row:hover .lecture-action i {
+        color: var(--primary-green) !important;
+        transform: translateX(-5px);
+    }
+
+    .lecture-action i {
+        transition: transform 0.2s ease, color 0.2s ease;
+    }
+
+    /* تحسين التباين للنصوص */
+    .text-main {
+        color: var(--text-main);
+    }
+
+    .text-muted {
+        color: #94a3b8 !important;
+    }
+</style>
+{% endblock %}
